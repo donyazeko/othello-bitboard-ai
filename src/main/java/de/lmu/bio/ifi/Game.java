@@ -6,7 +6,7 @@ import java.util.List;
 
 public interface Game {
 
-	/**
+	/*
 	 * Make a move for the given player at the given position.
 	 *
 	 * @param playerOne true if player 1, else player 2.
