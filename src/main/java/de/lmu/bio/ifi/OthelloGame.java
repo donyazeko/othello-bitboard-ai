@@ -1,5 +1,4 @@
 package de.lmu.bio.ifi;
-
 import de.lmu.bio.ifi.Game;
 import de.lmu.bio.ifi.GameStatus;
 import szte.mi.Move;
