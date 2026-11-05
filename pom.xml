@@ -16,14 +16,18 @@
     </properties>
 
     <build>
+        <!-- Bindet die .java-Quelldateien mit in das finale JAR ein -->
         <resources>
             <resource>
                 <directory>src/main/java</directory>
+                <includes>
+                    <include>**/*.java</include>
+                </includes>
             </resource>
         </resources>
 
         <plugins>
-            <!-- JavaFX Plugin zum Ausführen über Maven -->
+            <!-- JavaFX Plugin -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>
@@ -33,32 +37,22 @@
                 </configuration>
             </plugin>
 
-            <!-- Assembly Plugin für das Submission-JAR -->
+            <!-- Standard JAR-Plugin: Baut ein schlankes JAR direkt nach ./jar/ -->
             <plugin>
-                <artifactId>maven-assembly-plugin</artifactId>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.3.0</version>
                 <configuration>
-                    <appendAssemblyId>false</appendAssemblyId>
                     <outputDirectory>./jar</outputDirectory>
                     <archive>
                         <manifest>
                             <mainClass>de.lmu.bio.ifi.Runner</mainClass>
                         </manifest>
                     </archive>
-                    <descriptorRefs>
-                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                    </descriptorRefs>
                 </configuration>
-                <executions>
-                    <execution>
-                        <id>make-assembly</id>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>single</goal>
-                        </goals>
-                    </execution>
-                </executions>
             </plugin>
 
+            <!-- Surefire Plugin für Tests -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
@@ -82,20 +76,16 @@
     </build>
 
     <dependencies>
-        <!-- JavaFX Controls (provided: wird nicht in das JAR verpackt) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
-            <scope>provided</scope>
         </dependency>
 
-        <!-- JavaFX Graphics (provided: wird nicht in das JAR verpackt) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-graphics</artifactId>
             <version>${javafx.version}</version>
-            <scope>provided</scope>
         </dependency>
 
         <dependency>
@@ -111,7 +101,6 @@
             <version>2.20.0</version>
         </dependency>
 
-        <!-- ClassGraph für TestUtils -->
         <dependency>
             <groupId>io.github.classgraph</groupId>
             <artifactId>classgraph</artifactId>
