@@ -33,7 +33,7 @@
                 </configuration>
             </plugin>
 
-            <!-- Assembly Plugin für das fertige Submission-JAR -->
+            <!-- Assembly Plugin für das Submission-JAR -->
             <plugin>
                 <artifactId>maven-assembly-plugin</artifactId>
                 <configuration>
@@ -82,18 +82,20 @@
     </build>
 
     <dependencies>
-        <!-- JavaFX Controls -->
+        <!-- JavaFX Controls (provided: wird nicht in das JAR verpackt) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>${javafx.version}</version>
+            <scope>provided</scope>
         </dependency>
 
-        <!-- JavaFX Graphics -->
+        <!-- JavaFX Graphics (provided: wird nicht in das JAR verpackt) -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-graphics</artifactId>
             <version>${javafx.version}</version>
+            <scope>provided</scope>
         </dependency>
 
         <dependency>
