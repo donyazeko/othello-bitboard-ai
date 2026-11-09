@@ -24,39 +24,67 @@ public class BitboardOthello {
         long empty = ~(player1 | player2);
         long legalMoves = 0L;
 
-        // Maske um Überlappungen an den Rändern (Links/Rechts) zu verhindern
-        long notA = 0xfefefefefefefefeL; // Blendet Spalte A aus
-        long notH = 0x7f7f7f7f7f7f7f7fL; // Blendet Spalte H aus
+        long notA = 0xfefefefefefefefeL; // Verhindert Umbruch über den linken Rand
+        long notH = 0x7f7f7f7f7f7f7f7fL; // Verhindert Umbruch über den rechten Rand
 
-        // 8 Richtungen prüfen (Shift-Weiten: 1=Rechts/Links, 8=Unten/Oben, 7/9=Diagonalen)
-        int[] shifts = {1, 7, 8, 9};
-        long[] masks = {notH, notA, 0xffffffffffffffffL, notH};
+        // 1. Nach Rechts (Shift +1)
+        long candidates = (p << 1) & notA & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates << 1) & notA & empty;
+            candidates = (candidates << 1) & notA & o;
+        }
 
-        // Rechts/Links/Oben/Unten/Diagonalen durchgehen
-        for (int i = 0; i < 4; i++) {
-            int dir = shifts[i];
-            long mask = masks[i];
+        // 2. Nach Links (Shift -1 / >>> 1)
+        candidates = (p >>> 1) & notH & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates >>> 1) & notH & empty;
+            candidates = (candidates >>> 1) & notH & o;
+        }
 
-            // Positive Richtung (z.B. nach rechts / unten)
-            long candidates = (p << dir) & mask & o;
-            while (candidates != 0) {
-                long next = (candidates << dir) & mask & o;
-                legalMoves |= (candidates << dir) & mask & empty;
-                candidates = next;
-            }
+        // 3. Nach Unten (Shift +8)
+        candidates = (p << 8) & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates << 8) & empty;
+            candidates = (candidates << 8) & o;
+        }
 
-            // Negative Richtung (z.B. nach links / oben)
-            candidates = (p >>> dir) & mask & o;
-            while (candidates != 0) {
-                long next = (candidates >>> dir) & mask & o;
-                legalMoves |= (candidates >>> dir) & mask & empty;
-                candidates = next;
-            }
+        // 4. Nach Oben (Shift -8 / >>> 8)
+        candidates = (p >>> 8) & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates >>> 8) & empty;
+            candidates = (candidates >>> 8) & o;
+        }
+
+        // 5. Diagonal Unten-Rechts (Shift +9)
+        candidates = (p << 9) & notA & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates << 9) & notA & empty;
+            candidates = (candidates << 9) & notA & o;
+        }
+
+        // 6. Diagonal Oben-Links (Shift -9 / >>> 9)
+        candidates = (p >>> 9) & notH & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates >>> 9) & notH & empty;
+            candidates = (candidates >>> 9) & notH & o;
+        }
+
+        // 7. Diagonal Unten-Links (Shift +7)
+        candidates = (p << 7) & notH & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates << 7) & notH & empty;
+            candidates = (candidates << 7) & notH & o;
+        }
+
+        // 8. Diagonal Oben-Rechts (Shift -7 / >>> 7)
+        candidates = (p >>> 7) & notA & o;
+        while (candidates != 0) {
+            legalMoves |= (candidates >>> 7) & notA & empty;
+            candidates = (candidates >>> 7) & notA & o;
         }
 
         return legalMoves;
     }
-
     // 2. Zug ausführen & Steine flippen
     public boolean makeMove(int x, int y) {
         int bitIndex = toIndex(x, y);

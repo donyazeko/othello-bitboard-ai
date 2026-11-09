@@ -4,46 +4,49 @@ import szte.mi.Move;
 import szte.mi.Player;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
 public class RandomOthelloPlayer implements Player {
 
     private BitboardOthello board;
-    private boolean isPlayerOne; // true = Spieler 1 (Schwarz / order 0), false = Spieler 2 (Weiß / order 1)
+    private boolean isPlayerOne;
     private Random random;
 
     @Override
     public void init(int order, long t, Random rnd) {
         this.isPlayerOne = (order == 0);
         this.random = (rnd != null) ? rnd : new Random();
-        this.board = new BitboardOthello(); // Erstellt das Standard-Startbrett
+        this.board = new BitboardOthello();
     }
 
     @Override
     public Move nextMove(Move prevMove, long tOpponent, long t) {
-        // 1. Gegnerischen Zug verarbeiten (NUR wenn der Gegner NICHT gepasst hat)
+        // 1. Zug des Gegners verarbeiten
         if (prevMove != null) {
-            board.makeMove(prevMove.x, prevMove.y);
+            this.board.makeMove(prevMove.x, prevMove.y);
         }
 
-        // 2. Gültige Bitmaske für die EIGENE Farbe abfragen
-        long legalMovesMask = board.getPossibleMovesBitmask(this.isPlayerOne);
+        // 2. Gültige Bitmaske abfragen
+        long legalMovesMask = this.board.getPossibleMovesBitmask(this.isPlayerOne);
 
-        // 3. Wenn keine Züge möglich sind -> Reglementär PASSEN (null zurückgeben)
         if (legalMovesMask == 0L) {
-            return null;
+            return null; // Reglementär Passen
         }
 
-        // 4. Bitmaske in Zug-Liste umwandeln
+        // 3. Alle möglichen Züge holen und mischen
         List<Move> legalMoves = extractMoves(legalMovesMask);
+        Collections.shuffle(legalMoves, random);
 
-        // 5. Zufälligen (aber garantierten!) legalen Zug auswählen
-        Move chosenMove = legalMoves.get(random.nextInt(legalMoves.size()));
+        // 4. Den ersten funktionierenden Zug ausführen
+        for (Move move : legalMoves) {
+            if (this.board.makeMove(move.x, move.y)) {
+                return move; // Zug war gültig und wurde auf dem Bitboard ausgeführt
+            }
+        }
 
-        // 6. Eigenen Zug auf dem internen Bitboard ausführen & dem Server/GUI zurückgeben
-        board.makeMove(chosenMove.x, chosenMove.y);
-        return chosenMove;
+        return null; // Notfall-Passen, falls kein Zug durchging
     }
 
     private List<Move> extractMoves(long mask) {
