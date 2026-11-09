@@ -5,6 +5,15 @@ public class BitboardOthello {
     private long player1; // Schwarz / X (Bit = 1)
     private long player2; // Weiß / O   (Bit = 1)
     private boolean playerOneTurn;
+    public long getPlayer1Board() { return this.player1; }
+    public long getPlayer2Board() { return this.player2; }
+    public boolean isPlayerOneTurn() { return this.playerOneTurn; }
+
+    public void setBoards(long p1, long p2, boolean p1Turn) {
+        this.player1 = p1;
+        this.player2 = p2;
+        this.playerOneTurn = p1Turn;
+    }
 
     public BitboardOthello() {
         // Startaufstellung: D4(27)=O, E4(28)=X, D5(35)=X, E5(36)=O

@@ -75,7 +75,7 @@ public class OthelloGUI extends Application {
         startNewGame();
 
         Scene scene = new Scene(root, 560, 640);
-        primaryStage.setTitle("Othello - Pink Edition");
+        primaryStage.setTitle("Othello");
         primaryStage.setScene(scene);
         primaryStage.show();
     }
@@ -112,7 +112,7 @@ public class OthelloGUI extends Application {
         Thread aiThread = new Thread(() -> {
             Move aiMove = null;
             try {
-                Thread.sleep(300);
+                Thread.sleep(500);
                 aiMove = aiPlayer.nextMove(lastHumanMove, 10000L, 10000L);
             } catch (Throwable t) {
                 System.err.println("Error in the ai thread: " + t.getMessage());
@@ -179,11 +179,11 @@ public class OthelloGUI extends Application {
 
             String resultText;
             if (countPink > countBlack) {
-                resultText = "Congrats! Pink (You) won! 💖";
+                resultText = "Congrats! You won! ";
             } else if (countBlack > countPink) {
-                resultText = "Nice try. AI (Black) won! 🤖";
+                resultText = "Nice try. AI won!";
             } else {
-                resultText = "DRAW 🤝";
+                resultText = "DRAW";
             }
 
             statusLabel.setText("Game Over: " + resultText);

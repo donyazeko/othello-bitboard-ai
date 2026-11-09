@@ -107,15 +107,10 @@ public class OthelloGame implements Game {
 
     @Override
     public List<Move> getPossibleMoves(boolean playerOne) {
-        // Is player's turn?
-        if (playerOne != playerOneTurn) {
-            return null;
-        }
-
         ArrayList<Move> possibleMoves = new ArrayList<>();
         int myColor = playerOne ? 1 : 2;
 
-        // Check whole board (einfache 8x8 Schleife!)
+        // Alle 8x8 Felder durchgehen und gültige Züge für die Farbe sammeln
         for (int y = 0; y < 8; y++) {
             for (int x = 0; x < 8; x++) {
                 if (isValidMove(x, y, myColor)) {
@@ -123,7 +118,7 @@ public class OthelloGame implements Game {
                 }
             }
         }
-        // Gibt die Liste zurück (leer, falls keine Züge möglich sind)
+        // Gibt die Liste der Züge zurück (leer, falls keine Züge möglich sind)
         return possibleMoves;
     }
 
