@@ -107,6 +107,9 @@ public class OthelloGame implements Game {
 
     @Override
     public List<Move> getPossibleMoves(boolean playerOne) {
+        if (playerOne != playerOneTurn) {
+            return null;
+        }
         ArrayList<Move> possibleMoves = new ArrayList<>();
         int myColor = playerOne ? 1 : 2;
 
@@ -144,6 +147,12 @@ public class OthelloGame implements Game {
             }
         }
         return false;
+    }
+    /** Hands the turn to the opponent if (and only if) this player really has no legal move. */
+    public boolean skipTurn(boolean playerOne) {
+        if (playerOne != playerOneTurn || hasAnyValidMove(playerOne)) return false;
+        playerOneTurn = !playerOneTurn;
+        return true;
     }
     @Override
     public GameStatus gameStatus() {

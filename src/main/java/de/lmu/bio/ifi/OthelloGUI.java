@@ -16,6 +16,8 @@ import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 import szte.mi.Move;
 import szte.mi.Player;
+import java.util.concurrent.CountDownLatch;
+import java.util.List;
 
 public class OthelloGUI extends Application {
 
@@ -28,7 +30,9 @@ public class OthelloGUI extends Application {
     private final Label scoreLabel = new Label();
 
     private volatile boolean isHumanTurn = true;
-    private boolean gameOver = false;
+    //private boolean gameOver = false;
+    private volatile int generation = 0;
+    private volatile boolean gameOver = false;   // make this volatile
 
     @Override
     public void start(Stage primaryStage) {
@@ -81,8 +85,9 @@ public class OthelloGUI extends Application {
     }
 
     private void startNewGame() {
+        generation++;
         this.game = new OthelloGame();
-        this.aiPlayer = new RandomOthelloPlayer();
+        this.aiPlayer = new MinimaxOthelloPlayer();
         this.aiPlayer.init(1, 10000L, new java.util.Random());
         this.isHumanTurn = true;
         this.gameOver = false;
@@ -97,48 +102,74 @@ public class OthelloGUI extends Application {
 
         boolean valid = game.makeMove(true, x, y);
         if (valid) {
-            lastHumanMove = new Move(x, y);
+            Move humanMove = new Move(x, y);
             isHumanTurn = false;
             updateBoard();
 
             if (!gameOver) {
-                statusLabel.setText("AI (Black) is thinking . . . ");
-                triggerAIMove();
+                statusLabel.setText("AI is thinking . . .");
+                triggerAIMove(humanMove);
             }
         }
     }
 
-    private void triggerAIMove() {
+    private void triggerAIMove(Move lastOpponentMove) {
+        final int gen = generation;
         Thread aiThread = new Thread(() -> {
-            Move aiMove = null;
+            Move prev = lastOpponentMove;
             try {
-                Thread.sleep(500);
-                aiMove = aiPlayer.nextMove(lastHumanMove, 10000L, 10000L);
-            } catch (Throwable t) {
-                System.err.println("Error in the ai thread: " + t.getMessage());
-                t.printStackTrace();
-            }
+                while (gen == generation && !gameOver) {
+                    Thread.sleep(250);
 
-            final Move finalAiMove = aiMove;
+                    final Move aiMove = aiPlayer.nextMove(prev, 10000L, 10000L);
 
-            Platform.runLater(() -> {
-                try {
-                    if (finalAiMove != null) {
-                        boolean aiSuccess = game.makeMove(false, finalAiMove.x, finalAiMove.y);
-                        if (!aiSuccess) {
-                            System.err.println("WARNING: KI wollte ungültigen Zug machen!");
+                    // apply on FX thread and WAIT until done (no more sleep-based timing)
+                    CountDownLatch latch = new CountDownLatch(1);
+                    Platform.runLater(() -> {
+                        try {
+                            if (gen != generation) return;
+                            if (aiMove == null) {
+                                game.skipTurn(false);
+                            } else if (!game.makeMove(false, aiMove.x, aiMove.y)) {
+                                System.err.println("AI/model out of sync: " + aiMove.x + "," + aiMove.y);
+                            }
+                            updateBoard();
+                        } finally {
+                            latch.countDown();
                         }
-                    }
-                } finally {
-                    isHumanTurn = true;
-                    if (!gameOver) {
-                        statusLabel.setText("Your turn (Pink).");
-                    }
-                    updateBoard();
-                }
-            });
-        });
+                    });
+                    latch.await();
 
+                    if (gen != generation || gameOver) break;
+
+                    List<Move> humanMoves = game.getPossibleMoves(true); // null if not human's turn
+                    if (humanMoves != null && !humanMoves.isEmpty()) {
+                        Platform.runLater(() -> {
+                            isHumanTurn = true;
+                            statusLabel.setText("Your turn (Pink): ");
+                        });
+                        break;
+                    }
+                    if (humanMoves == null) { // should not happen anymore; avoid endless loop
+                        System.err.println("Unexpected turn state");
+                        break;
+                    }
+
+                    // Human must pass -> record it in the model, AI plays again
+                    CountDownLatch latch2 = new CountDownLatch(1);
+                    Platform.runLater(() -> {
+                        try {
+                            game.skipTurn(true);
+                            statusLabel.setText("You have no legal moves. AI plays again...");
+                        } finally {
+                            latch2.countDown();
+                        }
+                    });
+                    latch2.await();
+                    prev = null;
+                }
+            } catch (InterruptedException ignored) {}
+        });
         aiThread.setDaemon(true);
         aiThread.start();
     }
@@ -151,7 +182,8 @@ public class OthelloGUI extends Application {
         int countBlack = 0;
 
         for (int y = 0; y < 8; y++) {
-            String[] tokens = lines[y].trim().split(" ");
+            // Robust gegen mehrere Leerzeichen
+            String[] tokens = lines[y].trim().split("\\s+");
             for (int x = 0; x < 8; x++) {
                 cells[y][x].getChildren().clear();
 
@@ -170,18 +202,15 @@ public class OthelloGUI extends Application {
         }
         scoreLabel.setText("Pink (You): " + countPink + " | Black (AI): " + countBlack);
 
-        // --- GAME-OVER CHECK ---
-        boolean humanCanMove = game.getPossibleMoves(true) != null && !game.getPossibleMoves(true).isEmpty();
-        boolean aiCanMove = game.getPossibleMoves(false) != null && !game.getPossibleMoves(false).isEmpty();
-
-        if (!humanCanMove && !aiCanMove && !gameOver) {
+        // --- GAME-OVER CHECK VIA MODEL ---
+        if (game.gameStatus() != GameStatus.RUNNING && !gameOver) {
             this.gameOver = true;
 
             String resultText;
             if (countPink > countBlack) {
-                resultText = "Congrats! You won! ";
+                resultText = "Congrats! You won!";
             } else if (countBlack > countPink) {
-                resultText = "Nice try. AI won!";
+                resultText = "Nice try... AI won!";
             } else {
                 resultText = "DRAW";
             }
@@ -199,7 +228,6 @@ public class OthelloGUI extends Application {
             });
         }
     }
-
     public static void main(String[] args) {
         launch(args);
     }
