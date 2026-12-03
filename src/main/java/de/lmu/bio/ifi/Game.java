@@ -26,7 +26,7 @@ public interface Game {
 	/**
 	 * Get all possible moves for the current player.
 	 * Return null if it is not the turn of the given player.
-	 * The list is empty if there are no possible moves.
+	 * The list is empty if there are no possible moves!!!!
 	 *
 	 * @return a list of all possible moves.
 	 */
