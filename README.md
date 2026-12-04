@@ -7,7 +7,7 @@ The engine represents the 8×8 board using **64-bit bitboards** for $O(1)$ bitwi
 
 This project was developed as part of the **Programmierpraktikum** course at **Ludwig-Maximilians-Universität München (LMU)** during the Winter Semester 2026/27.
 
-**All Rights Reserved.** This repository is published strictly for portfolio and educational showcase purposes. If you are currently taking this course, please adhere to your university's academic integrity guidelines and do not copy or submit any part of this code as your own work.
+**All Rights Reserved.** This repository is published strictly for portfolio and educational showcase purposes. If you are currently taking this course, please adhere to your university's academic integrity guidelines and do not copy or submit any part of this code as your own work:))
 
 ---
 
@@ -44,4 +44,5 @@ src/main/java/de/lmu/bio/ifi/
 ├── MinimaxOthelloPlayer.java  # Tournament AI player interface & time-budget controller
 ├── OthelloGame.java           # Standard game model & state management
 ├── OthelloGUI.java            # Interactive JavaFX user interface
+├── GameController
 └── AppLauncher.java           # Application entry point'''
