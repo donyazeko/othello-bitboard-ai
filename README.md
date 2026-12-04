@@ -39,10 +39,15 @@ src/main/java/de/lmu/bio/ifi/
 ├── Bitboards.java             # 64-bit bitwise move generation, flipping & popcount helpers
 ├── BitboardOthello.java       # Lightweight bitboard state & game rules implementation
 ├── Evaluator.java             # Phase-dependent positional, mobility & stability heuristics
-├── TranspositionTable.java    # Fixed-size hash table for search caching & best-move hints
+├── Transpositionable.java     # Hash table caching & best-move hints for search states
 ├── Search.java                # Iterative deepening Negamax, Alpha-Beta, PVS & move ordering
 ├── MinimaxOthelloPlayer.java  # Tournament AI player interface & time-budget controller
 ├── OthelloGame.java           # Standard game model & state management
+├── Game.java                  # Core game interface & rule definitions
+├── Disc.java                  # Board piece & player color representation
+├── GameStatus.java            # Match state & win/draw status tracking
+├── GameController.java        # Turn flow, move validation & AI/human game loop coordination
 ├── OthelloGUI.java            # Interactive JavaFX user interface
-├── GameController
-└── AppLauncher.java           # Application entry point'''
+├── Arena.java                 # Automated head-to-head AI evaluation & benchmarking harness
+├── Runner.java                # CLI match runner & simulation entry point (removed)
+└── AppLauncher.java           # JavaFX GUI application entry point
