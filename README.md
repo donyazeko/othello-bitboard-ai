@@ -3,6 +3,11 @@
 A high-performance (?) **Othello (Reversi)** game engine, tournament-ready AI player, and interactive **JavaFX GUI** built in **Java 21**.
 
 The engine represents the 8×8 board using **64-bit bitboards** for $O(1)$ bitwise move generation and stone flipping, paired with an **Iterative Deepening Negamax** search engine optimized for strict per-move time budgets.
+## Academic Integrity & License!!!!!
+
+This project was developed as part of the **Programmierpraktikum** course at **Ludwig-Maximilians-Universität München (LMU)** during the Winter Semester 2026/27.
+
+**All Rights Reserved.** This repository is published strictly for portfolio and educational showcase purposes. If you are currently taking this course, please adhere to your university's academic integrity guidelines and do not copy or submit any part of this code as your own work.
 
 ---
 
@@ -26,12 +31,6 @@ The engine represents the 8×8 board using **64-bit bitboards** for $O(1)$ bitwi
 
 ---
 ---
-
-## Academic Integrity & License
-
-This project was developed as part of the **Programmierpraktikum** course at **Ludwig-Maximilians-Universität München (LMU)** during the Winter Semester 2026/27.
-
-**All Rights Reserved.** This repository is published strictly for portfolio and educational showcase purposes. If you are currently taking this course, please adhere to your university's academic integrity guidelines and do not copy or submit any part of this code as your own work.
 
 ## Project Structure
 
